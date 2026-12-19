@@ -51,7 +51,9 @@ class Bundle(unittest.TestCase):
         path.write_text("team: shm\nsessions: {auto_close: false}\n")
         cfg = json.loads(self.call(self.profile, "check"))
         self.assertFalse(cfg["sessions"]["auto_close"])
-        self.assertTrue(cfg["sessions"]["close_after_acceptance"])
+        self.assertFalse(cfg["sessions"]["close_after_acceptance"])
+        path.write_text("team: shm\nsessions: {close_after_acceptance: true}\n")
+        self.assertTrue(json.loads(self.call(self.profile, "check"))["sessions"]["close_after_acceptance"])
 
     def test_queue(self):
         self.call(self.install)
@@ -197,3 +199,47 @@ stages:
         self.assertEqual(summary["runs_with_usage"], 1)
         self.assertEqual(summary["observed_tokens"], dict(zip(keys, delta)))
         self.assertNotIn(thread, self.log.read_text())
+
+    def test_orca_mapping_and_recovery(self):
+        import sqlite3
+        from datetime import datetime, timezone
+        from uuid import uuid4
+
+        self.metrics_fixture()
+        chat, thread = str(uuid4()), str(uuid4())
+        db = self.home / ".config/orca/agent-session-domain.db"
+        db.parent.mkdir(parents=True)
+        conn = sqlite3.connect(db)
+        conn.execute("CREATE TABLE journal_items(session_id TEXT, codex_thread_id TEXT)")
+        conn.executemany("INSERT INTO journal_items VALUES (?,?)", [(chat, thread)] * 2)
+        conn.commit()
+        folder = self.home / ".codex/sessions"
+        folder.mkdir(parents=True)
+        rollout = folder / f"rollout-test-{thread}.jsonl"
+        base = {"id": thread, "cwd": str(self.project), "timestamp": "2020-01-01T00:00:00Z"}
+        rows = [{"type": "session_meta", "payload": base}]
+        for i, key in enumerate(("direct", "late", "ambiguous"), 1):
+            self.call(*self.args, "start", key, "tester", "test")
+            at = datetime.now(timezone.utc).isoformat()
+            delta = dict(input_tokens=10, output_tokens=2, cached_input_tokens=4, total_tokens=12)
+            for time, n in (("2020-01-01T00:00:01Z", 0), (at, i)):
+                if n or i == 1:
+                    info = {"last_token_usage": delta,
+                            "total_token_usage": {k: v*n for k, v in delta.items()}}
+                    rows.append({"type": "event_msg", "timestamp": time,
+                                 "payload": {"type": "token_count", "info": info}})
+            rollout.write_text("".join(json.dumps(r) + "\n" for r in rows))
+            if key == "ambiguous":
+                conn.execute("INSERT INTO journal_items VALUES (?,?)", (chat, str(uuid4())))
+                conn.commit()
+            if key == "late":
+                self.call(*self.args, "end", key)
+            verb = "measure" if key == "late" else "end"
+            output = json.loads(self.call(*self.args, verb, key, "--orca-session", chat))
+            self.assertEqual(output["tokens"], None if key == "ambiguous" else delta)
+        conn.close()
+        self.call(*self.args, "measure", "late", "--session", thread, ok=False)
+        stats = json.loads(self.call(*self.args, "stats"))
+        self.assertEqual(stats["overall"]["observed_tokens"]["total_tokens"], 24)
+        self.assertEqual(stats["unmeasured_ids"], ["ambiguous"])
+        self.assertNotIn(chat, self.log.read_text())

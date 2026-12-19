@@ -17,6 +17,17 @@ Report: STATUS | candidate | result and paths | checks and evidence | risks or n
 Orca: include the report in worker_done when finished.
 ```
 
+For every Orca brief explicitly include the following delivery instructions.
+Save the result first. Send worker_done from this worker for the exact current
+Task and Dispatch. Completed checks with findings still mean succeeded, with
+the verdict in the body. If sandbox socket access fails with EPERM, use the
+runtime's normal approval path for that exact report only when permitted.
+Check settlement before retrying, preserve --retry-request when supplied and
+never duplicate a possibly delivered report. If permission is denied or the
+outcome is unclear, return the evidence path, error and receipt ID to ROOT.
+ROOT can request delivery only from the same idle worker after confirming the
+assignment is still current. Never rerun completed checks just to close a chat.
+
 Include role-specific instructions and access limits. For each role ask for one of
 these outcomes in the final answer or an interim question. No parser or extra round
 trip just for formatting. Preserve the substantive report before cleanup.

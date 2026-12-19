@@ -9,7 +9,7 @@ times by starting a replacement timer for completed work.
 M=~/.codex/skills/autonomous-team/scripts/metrics.py
 python3 "$M" feat/auction start root-1 coordinator MODEL
 python3 "$M" feat/auction start BID-1 implementer MODEL
-python3 "$M" feat/auction end BID-1 --session CODEX_THREAD_UUID
+python3 "$M" feat/auction end BID-1 --orca-session ORCA_CHAT_UUID
 python3 "$M" feat/auction repair BID
 python3 "$M" feat/auction owner question-1
 python3 "$M" feat/auction start pause-1 wait unknown
@@ -28,12 +28,23 @@ endpoints open, do not charge a later resume as work. Record actual role and mod
 or unknown. Log repair once per batch before redispatch, owner once per request
 and accept per stage at acceptance. Use stable stage IDs for repair and accept.
 
-For end, pass only a verified local Codex thread UUID dedicated to this interval,
-never an Orca session ID. Omit --session if unavailable, shared concurrently or
-ambiguous. For ROOT use CODEX_THREAD_ID only after confirming identity. The script
-reads matching counters under ~/.codex/sessions for this checkout. It attributes
-observed usage by timestamp, cannot include later flushes or the final response,
-and stores a hashed thread identifier to detect overlapping intervals, never prompts. Cached input is part of input. Do not add it twice.
+For each local Orca worker capture its exact orcaSessionId at launch alongside
+the interval ID. Pass it to end with --orca-session, including follow-ups.
+This reads only the unique thread mapping from the local Orca journal in
+read-only mode. For native workers pass --session CODEX_THREAD_UUID. Never use
+ROOT's ID for workers, guess by title or time, or attribute concurrent shared work.
+For coordinator intervals end automatically uses CODEX_THREAD_ID. Keep the
+coordinator interval open through actual work rather than timing one shell command.
+Do not attribute waits to tokens.
+
+Check the returned tokens. For unmeasured_ids with verified identity, retry
+`python3 "$M" feat/auction measure BID-1 --orca-session ORCA_CHAT_UUID` after
+flush or use --session with a verified Codex UUID. This appends only a measurement
+for the original closed interval. It cannot overwrite existing usage. Do not
+backfill on a read-only stats request. The script checks checkout and counters
+under ~/.codex/sessions. Missing or ambiguous sources remain unknown. Only
+observations within the interval count. Cached input is included in input.
+The journal stores a hashed thread identifier and counts, never prompts.
 
 For stats report elapsed span between observations, summed closed assignment time
 (which can overlap), recorded waiting time, open IDs, measured/total runs, observed

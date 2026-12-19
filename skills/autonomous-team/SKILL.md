@@ -57,16 +57,38 @@ On resume reconcile active work first against actual files, Git, live workers an
 
 When worker_mode is orca or the user requests Orca visibility, use the installed $orchestration guide for every delegation at every depth. This overrides native spawning and native fallback. Coordinate from the designated Orca chat. If outside it, hand off only with user authorization. Never start a duplicate coordinator. Resolve the trusted profile basename under ~/.codex/agents/ and pass its role instructions and access limits in the worker brief. Use the user-approved model and effort from that profile. Check actual worker settings and enforce read-only tasks in the brief. TOML sandbox settings do not automatically transfer to Orca.
 
-Use orchestration worker-start --environment local --agent codex --keep-open with an explicit path selector for the verified checkout, task title and spec file. Verify the receipt and visible Orca session, record run/task/dispatch IDs, then follow Orca wait and worker_done semantics. Reconcile live workers on resume. Workers must return delegation requests to ROOT, never spawn hidden agents. Apply the session policy below on every handoff, acceptance, resume and before the final answer. If dispatch fails, follow Orca recovery and preserve request IDs. Never fall back silently to native agents or codex exec.
+Use orchestration worker-start --environment local --agent codex with an explicit path selector for the verified checkout, task title and spec file. Verify the receipt and visible Orca session, record run/task/dispatch IDs and the exact orcaSessionId with the metrics interval, then follow Orca wait and worker_done semantics. Reconcile live workers on resume. Workers must return delegation requests to ROOT, never spawn hidden agents. Apply the session policy below on every handoff, acceptance, resume and before the final answer. If dispatch fails, follow Orca recovery and preserve request IDs. Never fall back silently to native agents or codex exec.
 
 ## Orca session lifecycle
 
-All projects, including existing profiles without a sessions section, default to `sessions: {auto_close: true, close_after_acceptance: true}`. Keep workers visible during work. Use --keep-open at launch to prevent the Orca timer from removing a chat before its report is checked. ROOT owns cleanup. With auto_close false preserve the chats. Always preserve coordinators, user-owned or manually pinned chats, unrelated runs, active workers, unanswered questions, pending approvals, background commands, future follow-ups and unresolved failures. Never modify another project's lifecycle.
+Default to `sessions: {auto_close: true, close_after_acceptance: false}` even on
+older profiles without sessions. Respect explicit overrides. At every launch:
 
-- Save the report, evidence links, role, run, Task, Dispatch and session identity before cleanup. Require worker_done in each brief. If missing, check the worker and its artifacts, request the missing report from the same worker when appropriate. A green tab, idle turn or saved file alone cannot settle a Dispatch.
-- Release explorers after consuming their report, reviewers after recording the verdict and resolving any questions. Retain implementers and testers through stage acceptance, or until explicitly superseded with no work remaining. If close_after_acceptance is false, release after report verification when no follow-up remains. Retain failed workers until the failure is resolved.
-- Reconcile `orchestration worker-list --environment local --run RUN --json` including all pages with the current queue and live Orca chat status. Check the newest assignment on the same resource including follow-ups. Verify exact checkout, worker ownership and settled succeeded or resolved failed status, inactive chat and no active helpers. Skip ambiguous, reused, abandoned, ready, live or unverifiable resources. Only clear keep-open set by this policy or explicitly approved for cleanup.
-- For each eligible Dispatch use `orchestration worker-release --environment local --dispatch ID --json` via the resolved Orca CLI. Check the receipt and refresh worker-list. Record released/already_released as released. Verify that the chat disappeared from the open agent list before reporting it closed. Record the outcome outside candidate inputs. Follow the installed recovery guide for pending or unknown states. Never substitute stop, abandon, reset, terminal close or deleting history. Carry unresolved cleanup forward without blocking independent product work.
+- Normally omit --keep-open. Orca schedules cleanup after worker_done and idle.
+  Require the worker to save evidence and finish with worker_done. Capture the
+  receipt, report and session identity promptly, and end [metrics](references/metrics.md)
+  with --orca-session before manual release. A closed chat does not imply acceptance.
+- Use --keep-open when auto_close is false, when close_after_acceptance is true
+  for implementers/testers, or when a specific follow-up requires the same chat.
+  Record why. A launch flag alone is not a permanent user pin. With auto_close
+  disabled never release. Keep expressly pinned chats until the owner releases them.
+- At handoff, acceptance and resume reconcile all pages of
+  `orchestration worker-list --environment local --run RUN --json` with the queue
+  and `agent list --environment local --json`. Check worker-show for the newest
+  dispatch on each exact owned resource, including follow-ups. Protect coordinators,
+  unrelated or reused resources, working turns, helpers, approvals, questions,
+  unresolved failures and pending follow-ups. If worker_done is missing reconcile
+  with the same worker under the Orca recovery guide. Never infer settlement from
+  idle, stop a worker for cleanup or fabricate a receipt.
+- For settled success or resolved failure with evidence saved, release after
+  handoff (after acceptance for explicitly retained writers/testers). Liveness
+  live can mean an open idle chat. Require independently verified idle status
+  and no pending work. Let autoReleaseAt run when present. For eligible retained
+  workers including older launches without a timer use the resolved Orca CLI
+  `orchestration worker-release --environment local --dispatch ID --json`.
+  Verify both receipt and disappearance from agent list. A released resource
+  with a visible tab is still open. Follow recovery guidance for pending or
+  unknown results. Report gaps without blocking independent work.
 
 ## One worker at a time
 

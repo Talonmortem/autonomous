@@ -3,7 +3,7 @@ team: bone_legion
 max_workers: 1
 sessions:
   auto_close: true
-  close_after_acceptance: true
+  close_after_acceptance: false
 roles:
   implementer_standard: autonomous-implementer-standard-astra-medium
   tester: autonomous-tester-luna-medium
