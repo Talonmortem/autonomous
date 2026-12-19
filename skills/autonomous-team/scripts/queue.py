@@ -45,6 +45,11 @@ def evaluate(q, goal):
                 require(present(stage.get(field)), f"{key}: missing {field}")
         if state == "blocked":
             require(present(stage.get("reason")), f"{key}: missing blocker")
+        if "depth" in stage:
+            require(stage["depth"] in ("fast", "standard", "critical"), f"{key}: invalid depth")
+        if "decision_level" in stage:
+            require(stage["decision_level"] in ("autonomous", "coordinator", "owner"),
+                    f"{key}: invalid decision level")
         graph[key], states[key] = deps, state
     for key, deps in graph.items():
         require(all(d in graph for d in deps), f"{key}: unknown dependency")

@@ -76,3 +76,124 @@ stages:
         self.assertIn("cycle", self.call(*args, ok=False))
         queue.write_text(plan.replace("state: todo", "state: accepted"))
         self.assertIn("missing candidate", self.call(*args, ok=False))
+
+    def test_installed_guides_and_examples(self):
+        import re
+        import yaml
+
+        self.call(self.install)
+        team = self.skills / "autonomous-team"
+        directory = self.project / ".autonomous/feat/auction"
+        directory.mkdir(parents=True)
+        for name in ("SKILL.md", "prepare.md"):
+            doc = (team / name).read_text()
+            for ref in re.findall(r"\]\(([^)]+\.md)\)", doc):
+                self.assertTrue((team / ref).is_file(), ref)
+            plan = doc.split("```yaml\n")[1].split("```")[0]
+            queue = directory / "queue.yaml"
+            queue.write_text(plan)
+            data = yaml.safe_load(plan)
+            for ref in [data["source"], *(s["card"] for s in data["stages"])]:
+                path = directory / ref
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            args = (team / "scripts/queue.py", queue, "feat/auction", "--checkout", ".")
+            self.assertEqual(json.loads(self.call(*args))["ready"], ["BID"])
+        for key in ("depth", "decision_level"):
+            data["stages"][0][key] = "typo"
+            queue.write_text(yaml.safe_dump(data))
+            self.assertIn("invalid", self.call(*args, ok=False))
+            del data["stages"][0][key]
+
+    def test_depth_floor(self):
+        self.call(self.install)
+        self.call(self.profile, "create")
+        path = self.project / ".autonomous/team.yaml"
+        for depth in ("fast", "standard", "critical", "invalid"):
+            path.write_text(f"team: shm\nverification: {{minimum: {depth}}}\n")
+            if depth == "invalid":
+                self.assertIn("verification.minimum", self.call(self.profile, "check", ok=False))
+            else:
+                cfg = json.loads(self.call(self.profile, "check"))
+                self.assertEqual(cfg["verification"]["minimum"], depth)
+
+    def metrics_fixture(self):
+        self.call(self.install)
+        self.directory = self.project / ".autonomous/feat/demo"
+        self.directory.mkdir(parents=True)
+        (self.directory / "queue.yaml").write_text("goal: feat/demo\n")
+        self.log = self.directory / "metrics.jsonl"
+        self.metrics = self.skills / "autonomous-team/scripts/metrics.py"
+        self.args = (self.metrics, "feat/demo")
+
+    def test_metrics(self):
+        self.metrics_fixture()
+        self.assertIsNone(json.loads(self.call(*self.args, "stats"))["elapsed_seconds"])
+        self.assertFalse(self.log.exists())
+        self.call(*self.args, "start", "coord", "coordinator", "model-a")
+        self.call(*self.args, "start", "run", "tester", "model-b")
+        self.call(*self.args, "start", "run", "tester", "model-b", ok=False)
+        self.call(*self.args, "end", "run", "--session", "missing")
+        self.call(*self.args, "end", "run", ok=False)
+        for event in ("owner q1", "repair A", "accept A", "accept B", "start w wait unknown", "end w"):
+            self.call(*self.args, *event.split())
+        before = self.log.read_bytes()
+        result = json.loads(self.call(*self.args, "stats"))
+        self.assertEqual(before, self.log.read_bytes())
+        self.assertEqual(result["open_ids"], ["coord"])
+        self.assertEqual(result["overall"]["runs"], 2)
+        self.assertIsNone(result["by_role"]["tester"]["observed_tokens"])
+        self.assertEqual(result["owner_requests"], 1)
+        self.assertEqual(result["repairs"], 1)
+        self.assertEqual(result["first_pass_fraction"], 0.5)
+        self.assertGreater(result["recorded_wait_seconds"], 0)
+
+    def test_metrics_paths(self):
+        self.metrics_fixture()
+        external = self.home / "external"
+        external.touch()
+        self.log.symlink_to(external)
+        self.call(*self.args, "repair", "A", ok=False)
+        self.assertEqual(external.read_bytes(), b"")
+        self.call(self.metrics, "../demo", "stats", ok=False)
+
+    def test_usage(self):
+        from datetime import datetime, timezone
+        from uuid import uuid4
+
+        self.metrics_fixture()
+        sessions = self.home / ".codex/sessions"
+        sessions.mkdir(parents=True)
+        thread = str(uuid4())
+        log = sessions / f"rollout-test-{thread}.jsonl"
+        meta = {"type": "session_meta", "payload": {
+            "id": thread, "cwd": str(self.project), "timestamp": "2020-01-01T00:00:00Z",
+        }}
+        keys = ("input_tokens", "cached_input_tokens", "output_tokens", "total_tokens")
+
+        def observe(time, total, last):
+            return {"timestamp": time, "type": "event_msg", "payload": {
+                "type": "token_count", "info": {
+                    "total_token_usage": dict(zip(keys, total)),
+                    "last_token_usage": dict(zip(keys, last)),
+                },
+            }}
+
+        base = [50, 12, 5, 55]
+        delta = [10, 3, 1, 11]
+        old = observe("2020-01-02T00:00:00Z", base, base)
+        for key in ("first", "overlap"):
+            self.call(*self.args, "start", key, "tester", "model-b")
+        now = datetime.now(timezone.utc).isoformat()
+        new = observe(now, [60, 15, 6, 66], delta)
+        log.write_text("".join(json.dumps(e) + "\n" for e in [meta, old, new, new]))
+        for key in ("first", "overlap"):
+            self.call(*self.args, "end", key, "--session", thread)
+        self.call(*self.args, "start", "reset", "tester", "model-b")
+        with log.open("a") as out:
+            out.write(json.dumps(observe(datetime.now(timezone.utc).isoformat(), delta, delta)))
+        self.call(*self.args, "end", "reset", "--session", thread)
+        summary = json.loads(self.call(*self.args, "stats"))["by_model"]["model-b"]
+        self.assertEqual(summary["runs_with_usage"], 1)
+        self.assertEqual(summary["observed_tokens"], dict(zip(keys, delta)))
+        self.assertNotIn(thread, self.log.read_text())

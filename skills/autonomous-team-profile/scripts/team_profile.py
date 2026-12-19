@@ -40,6 +40,12 @@ def validate(data):
     ):
         raise ValueError("sessions accepts boolean auto_close and close_after_acceptance")
     cfg["sessions"] = base["sessions"] | sessions
+    verification = data.get("verification", {})
+    if not isinstance(verification, dict) or verification.get("minimum", "fast") not in (
+        "fast", "standard", "critical"
+    ):
+        raise ValueError("verification.minimum must be fast, standard or critical")
+    cfg["verification"] = {"minimum": "fast", **verification}
     mode = cfg.get("worker_mode", "native")
     if mode not in ("native", "orca"):
         raise ValueError("invalid worker_mode")

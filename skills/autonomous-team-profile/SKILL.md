@@ -20,4 +20,9 @@ When requested to create an individual worker, reuse an exact matching role wher
 
 For Orca, inherit sessions.auto_close and sessions.close_after_acceptance as true even for older profiles. Preserve explicit boolean overrides. Explain that the coordinator releases verified workers on handoff or acceptance according to $autonomous-team. Keep users, coordinators, active and unresolved chats protected regardless of profile. Profile creation and checks never close chats.
 
+For adaptive checks see the sibling autonomous-team/references/verification.md.
+Report verification.minimum (fast by default). This is a floor, never a forced
+downgrade. Keep the complete workflow and roster even for fast tasks. Preserve
+project-specific gates and explicit independent testing requirements.
+
 Return the session settings, path, effective mode, role/model/effort mapping, routing, validation outcome and any runtime limitations.

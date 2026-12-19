@@ -25,7 +25,9 @@ def main():
     team = ROOT / "skills/autonomous-team"
     sources.extend(team / path for path in (
         "prepare.md", "references/github-issues.md", "team.yaml",
-        "bone-legion.yaml", "scripts/queue.py",
+        "bone-legion.yaml", "scripts/queue.py", "scripts/metrics.py",
+        "references/delegation.md", "references/verification.md",
+        "references/memory.md", "references/metrics.md",
     ))
     sources.append(ROOT / "skills/autonomous-team-profile/scripts/team_profile.py")
     pending = {}
