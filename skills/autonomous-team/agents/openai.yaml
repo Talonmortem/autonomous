@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Team"
+  short_description: "Выполнить план командой Codex с проверкой и приёмкой"
+  default_prompt: "Используй $autonomous-team для полного выполнения указанной цели. Технические решения и приёмка делегированы координатору."

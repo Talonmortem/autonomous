@@ -1,0 +1,23 @@
+# Профили из ~/.codex/agents. Координатор работает в основном чате.
+team: shm
+max_workers: 1
+sessions:
+  auto_close: true
+  close_after_acceptance: true
+roles:
+  implementer_standard: autonomous-implementer-standard-luna-medium
+  tester: autonomous-tester-luna-medium
+  final_reviewer: autonomous-final-reviewer-sol-medium
+  explorer: autonomous-explorer-luna-high
+  implementer_complex: autonomous-implementer-complex-astra-medium
+  implementer_medium: autonomous-implementer-medium-sol-medium
+routing:
+  implementer_standard: Простые локальные правки без изменения контрактов и бизнес-правил.
+  implementer_medium: Обычная реализация, связанная логика, UI, API и несколько компонентов.
+  implementer_complex: Сложный учёт, связанные транзакции, конкуренция, исторические пересчёты и сопоставимые риски.
+workflow:
+  - explorer
+  - implement
+  - tester
+  - final_reviewer
+  - accept

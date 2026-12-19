@@ -1,0 +1,19 @@
+# Профили из ~/.codex/agents. Координатор работает в основном чате.
+team: bone_legion
+max_workers: 1
+sessions:
+  auto_close: true
+  close_after_acceptance: true
+roles:
+  implementer_standard: autonomous-implementer-standard-astra-medium
+  tester: autonomous-tester-luna-medium
+  final_reviewer: autonomous-final-reviewer-astra-medium
+  explorer: autonomous-explorer-luna-high
+routing:
+  implementer_standard: Целый этап по Research.md и карточке с проверкой кадров и видео.
+workflow:
+  - explorer
+  - implement
+  - tester
+  - final_reviewer
+  - accept

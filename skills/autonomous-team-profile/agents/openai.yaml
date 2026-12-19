@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Team · Профили"
+  short_description: "Создать или проверить команду и профили агентов проекта"
+  default_prompt: "Используй $autonomous-team-profile для настройки команды этого проекта с видимыми агентами Orca."
