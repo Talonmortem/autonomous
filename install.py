@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--all", action="store_true", help="Install the complete collection and Codex settings")
     args = parser.parse_args()
     home = Path.home() / ".codex"
     sources = sorted((ROOT / "agents").glob("autonomous-*.toml"))
@@ -30,12 +31,26 @@ def main():
         "references/memory.md", "references/metrics.md",
     ))
     sources.append(ROOT / "skills/autonomous-team-profile/scripts/team_profile.py")
+    if args.all:
+        sources = sorted((ROOT / "agents").glob("*.toml"))
+        for skill in sorted((ROOT / "skills").iterdir()):
+            if not (skill / "SKILL.md").is_file():
+                continue
+            sources.extend(sorted(
+                path for path in skill.rglob("*")
+                if (path.is_file() or path.is_symlink())
+                and not any(part.startswith(".") or part == "__pycache__"
+                            for part in path.relative_to(skill).parts)
+                and path.suffix != ".pyc"
+            ))
+        sources.extend((ROOT / "codex" / name for name in ("AGENTS.md", "config.toml")))
     pending = {}
     conflicts = []
     for src in sources:
         if src.is_symlink() or not src.is_file():
             parser.error(f"unexpected source: {src}")
-        dest = home / src.relative_to(ROOT)
+        relative = src.relative_to(ROOT)
+        dest = home / (relative.relative_to("codex") if relative.parts[0] == "codex" else relative)
         if dest.is_symlink() or (dest.exists() and (
             not dest.is_file() or dest.read_bytes() != src.read_bytes()
         )):

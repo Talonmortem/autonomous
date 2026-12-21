@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "queue": [
+    {
+      "id": "CORE",
+      "path": "feat-example",
+      "depends_on": [],
+      "items": [
+        {
+          "id": "step-1",
+          "task": "Implement the normalizer against the shared contract.",
+          "depends_on": [],
+          "step_card": "steps/step-1.md",
+          "check_scope": "item"
+        },
+        {
+          "id": "step-2",
+          "task": "Integrate the normalizer at the existing input boundary.",
+          "depends_on": [
+            "step-1"
+          ],
+          "step_card": "steps/step-2.md",
+          "check_scope": "item"
+        }
+      ]
+    }
+  ]
+}

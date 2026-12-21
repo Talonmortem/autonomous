@@ -38,6 +38,21 @@ class Bundle(unittest.TestCase):
         self.assertIn("review existing", self.call(self.install, ok=False))
         self.assertEqual(self.profile.read_text(), "local edit")
 
+    def test_install_all(self):
+        self.call(self.install, "--all", "--dry-run")
+        self.assertFalse(self.skills.exists())
+        self.call(self.install, "--all")
+        for path in ("agents/openai-explorer.toml", "skills/playwright/SKILL.md",
+                     "skills/blender-core/SKILL.md", "skills/goal-prep-md/SKILL.md",
+                     "AGENTS.md", "config.toml"):
+            source = ROOT / (f"codex/{path}" if path in ("AGENTS.md", "config.toml") else path)
+            self.assertEqual((self.home / ".codex" / path).read_bytes(), source.read_bytes())
+        self.assertIn("Installed 0 files", self.call(self.install, "--all"))
+        config = self.home / ".codex/config.toml"
+        config.write_text("# local settings\n")
+        self.assertIn("review existing", self.call(self.install, "--all", ok=False))
+        self.assertEqual(config.read_text(), "# local settings\n")
+
     def test_profiles(self):
         self.call(self.install)
         path = self.project / ".autonomous/team.yaml"

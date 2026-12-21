@@ -1,0 +1,55 @@
+# Portable Codex configuration. Authentication is supplied through environment variables.
+# Install the model providers and MCP dependencies on the target machine first.
+
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+personality = "pragmatic"
+model_provider = "codex-lb"
+approvals_reviewer = "auto_review"
+approval_policy = "on-request"
+service_tier = "default"
+mcp_oauth_credentials_store = "file"
+plan_mode_reasoning_effort = "xhigh"
+
+[model_providers.codex-lb]
+name = "OpenAI"
+base_url = "http://localhost:2455/backend-api/codex"
+model_catalog_url = "http://localhost:2455/backend-api/codex/models"
+wire_api = "responses"
+supports_websockets = true
+requires_openai_auth = false
+env_key = "CODEX_LB_API_KEY"
+
+[model_providers.deepseek]
+name = "DeepSeek"
+base_url = "https://api.deepseek.com/"
+wire_api = "responses"
+env_key = "DEEPSEEK_API_KEY"
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
+startup_timeout_sec = 20.0
+
+[mcp_servers.chrome-devtools]
+command = "npx"
+args = ["-y", "chrome-devtools-mcp@latest"]
+startup_timeout_sec = 20.0
+
+[mcp_servers.originkit]
+url = "https://mcp.originkit.dev/mcp"
+
+[tui]
+status_line = ["model-with-reasoning", "context-remaining", "current-dir"]
+notifications = true
+notification_method = "auto"
+pet = "stacky"
+
+[features]
+js_repl = true
+prevent_idle_sleep = true
+terminal_resize_reflow = true
+tui_workspace = false
+
+# Configure ai-asset-hub, mpfb and kept-apartment separately for the target OS.
+# Set js_repl_node_path and custom notification commands locally if needed.

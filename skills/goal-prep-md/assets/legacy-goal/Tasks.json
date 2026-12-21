@@ -1,0 +1,28 @@
+{
+  "kind": "goal",
+  "status": "not_started",
+  "objective": "Normalize labels at the existing input boundary.",
+  "stopping_condition": "The normalizer and existing caller satisfy the shared contract, with focused and integration evidence reviewed by ROOT.",
+  "plan": "goal-example.md",
+  "queue": [
+    {
+      "id": "CORE",
+      "path": "feat-example",
+      "status": "not_started",
+      "depends_on": [],
+      "acceptance": {
+        "condition": "Whitespace is trimmed, case preserved and empty labels rejected at the existing boundary."
+      }
+    }
+  ],
+  "verification": {
+    "status": "not_started",
+    "checks": [
+      "Review normalization and caller evidence against the shared contract."
+    ],
+    "evidence": []
+  },
+  "execution_rules": [
+    "Coordinator may propose feature completion after its criteria and checks; ROOT accepts the feature and final goal."
+  ]
+}

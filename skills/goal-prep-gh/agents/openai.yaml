@@ -1,0 +1,4 @@
+interface:
+  display_name: "Goal Prep · GitHub"
+  short_description: "Plan a multi-feature goal in GitHub Issues"
+  default_prompt: "Use $goal-prep-gh to prepare a root Issue and linked feature Issues for this goal."

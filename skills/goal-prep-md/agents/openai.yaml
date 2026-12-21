@@ -1,0 +1,4 @@
+interface:
+  display_name: "Goal Prep · Markdown"
+  short_description: "Plan a multi-feature goal in local Markdown"
+  default_prompt: "Use $goal-prep-md to prepare the root and feature plans for this goal."

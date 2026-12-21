@@ -1,0 +1,53 @@
+{
+  "kind": "feature",
+  "status": "not_started",
+  "objective": "Implement and integrate label normalization.",
+  "plan": "feat-example.md",
+  "queue": [
+    {
+      "id": "step-1",
+      "task": "Implement the normalizer against the shared contract.",
+      "status": "not_started",
+      "depends_on": [],
+      "step_card": "steps/step-1.md",
+      "check_scope": "item",
+      "acceptance": {
+        "condition": "Outer whitespace is trimmed, case preserved and empty normalized values rejected."
+      },
+      "verification": {
+        "status": "not_started",
+        "checks": [
+          "Run target-project focused checks for whitespace, case preservation and empty input."
+        ],
+        "evidence": []
+      }
+    },
+    {
+      "id": "step-2",
+      "task": "Integrate the normalizer at the existing input boundary.",
+      "status": "not_started",
+      "depends_on": [
+        "step-1"
+      ],
+      "step_card": "steps/step-2.md",
+      "check_scope": "item",
+      "acceptance": {
+        "condition": "The existing caller normalizes labels once and exposes the established validation error for empty input."
+      },
+      "verification": {
+        "status": "not_started",
+        "checks": [
+          "Run target-project caller checks for valid and invalid labels and the applicable stage checks."
+        ],
+        "evidence": []
+      }
+    }
+  ],
+  "verification": {
+    "status": "not_started",
+    "checks": [
+      "Review focused and caller checks and any required stage gate."
+    ],
+    "evidence": []
+  }
+}
