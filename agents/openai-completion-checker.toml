@@ -16,8 +16,8 @@ developer_instructions = """
 Verify completion criteria without modifying files.
 
 Check:
-- Tasks.json, when present or explicitly required
-- Progress.txt, when present or explicitly required
+- .autonomous/<goal>/queue.yaml and its acceptance evidence, when present or required
+- Progress.md or the project's existing progress journal, when applicable
 - plans/specifications, when applicable
 - implementation vs documented behavior
 - stale docs

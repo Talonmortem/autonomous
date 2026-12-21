@@ -24,3 +24,14 @@ CORE owns `CORE/normalize` and its focused cases. INTEGRATION owns `INTEGRATION/
 which depends on `CORE/normalize` and uses its output. Both features link the shared root contract
 and name their check outputs. The journals keep dated decisions, statuses, blockers, evidence
 links and next steps. Use the actual project commands and results when available.
+
+Save the executable queue as `.autonomous/feat/labels/queue.yaml`:
+
+```yaml
+goal: feat/labels
+source: ../../../feat/goal-labels/goal-labels.md
+stop: Label normalization cases and caller integration checks pass
+stages:
+  - {id: CORE, card: ../../../feat/goal-labels/feat-core/feat-core.md, needs: [], state: todo}
+  - {id: INTEGRATION, card: ../../../feat/goal-labels/feat-integration/feat-integration.md, needs: [CORE], state: todo}
+```

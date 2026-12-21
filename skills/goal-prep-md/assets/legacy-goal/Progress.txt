@@ -1,2 +1,0 @@
-Preparation example only. Implementation and verification: not_started.
-Blocker: adapt modules and commands to the target project. Next: validate the adapted plan.

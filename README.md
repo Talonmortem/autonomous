@@ -14,21 +14,20 @@ $autonomous-team goal prep md docs/auction.md
 | --- | --- |
 | [autonomous-team](skills/autonomous-team/SKILL.md) | Подготовить план в Markdown или GitHub Issues, выполнить очередь, продолжить после перерыва |
 | [autonomous-team-profile](skills/autonomous-team-profile/SKILL.md) | Создать или проверить команду проекта, настроить роли и режим работы |
-| [orca-goal-manager](skills/orca-goal-manager/SKILL.md) | Управлять согласованной целью в Orca и Team Runner |
+| [orca-goal-manager](skills/orca-goal-manager/SKILL.md) | Управлять согласованной целью Autonomous Team в Orca |
 | [goal-prep-gh](skills/goal-prep-gh/SKILL.md) | Подготовить цель и связанные задачи в GitHub Issues |
 | [goal-prep-md](skills/goal-prep-md/SKILL.md) | Подготовить цель и планы этапов в Markdown |
 | [playwright](skills/playwright/SKILL.md) | Браузерная автоматизация и проверки |
 | [Blender](skills/blender-core/SKILL.md) | 28 навыков моделирования, анимации, материалов, рендеринга и автоматизации (2.1.1) |
 
-Навыки Autonomous Team устанавливаются вместе. В комплекте есть [восемь профилей Codex](agents), два шаблона команды и проверки YAML. Team Runner не требуется для Autonomous Team.
+Навыки Autonomous Team устанавливаются вместе. В комплекте есть [восемь профилей Codex](agents), два шаблона команды и проверки YAML. Все сценарии планирования и выполнения используют `.autonomous/<goal>/queue.yaml` и `.autonomous/team.yaml`.
 
-Все навыки хранятся со справочниками, шаблонами и скриптами. Сценарии Team Runner используют установленный Runner и ссылки на локальный репозиторий Team Runner. Дополнительно есть семь профилей OpenAI, общие инструкции [AGENTS.md](codex/AGENTS.md) и [конфигурация Codex](codex/config.toml).
+Все сценарии управления целями используют общие инструкции Autonomous Team. Дополнительно есть семь профилей OpenAI, общие инструкции [AGENTS.md](codex/AGENTS.md) и [конфигурация Codex](codex/config.toml).
 
 ### Источники и версии
 
 - Blender Agent Skills 2.1.1 зафиксирован по [коммиту 164b01d](https://github.com/EL4CTEO/blender-skills/commit/164b01d081a3a45920402b527c0dddb4b02a3b14), [лицензия MIT](licenses/blender-agent-skills.txt). В новой версии `blender-workflow-recipes` входит в `blender-core`, `blender-texturing` — в `blender-pbr-materials`, `blender-time-of-day` — в `blender-weather-fx`. Добавлены камера, композитинг и Gaussian splats.
 - Playwright сверяется с [официальным скиллом OpenAI](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/playwright). Сохранено локальное дополнение о визуальной проверке.
-- Для Team Runner используются инструкции из локального проекта. Перед запуском проверяйте поддержку команд в установленной версии Runner, включая возможности, появившиеся после 0.2.79.
 
 ## Установка
 

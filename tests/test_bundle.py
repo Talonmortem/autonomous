@@ -94,6 +94,31 @@ stages:
         queue.write_text(plan.replace("state: todo", "state: accepted"))
         self.assertIn("missing candidate", self.call(*args, ok=False))
 
+    def test_goal_preparation_uses_shared_yaml_queue(self):
+        import yaml
+
+        self.call(self.install, "--all")
+        for name in ("goal-prep-md", "goal-prep-gh", "orca-goal-manager"):
+            guide = (self.skills / name / "SKILL.md").read_text(encoding="utf8")
+            self.assertIn("autonomous-team", guide)
+            self.assertIn(".autonomous/<goal>/queue.yaml", guide)
+        doc = (self.skills / "goal-prep-md/references/minimal-example.md").read_text()
+        plan = doc.split("```yaml\n")[1].split("```")[0]
+        data = yaml.safe_load(plan)
+        directory = self.project / ".autonomous/feat/labels"
+        directory.mkdir(parents=True)
+        queue = directory / "queue.yaml"
+        queue.write_text(plan)
+        for ref in [data["source"], *(stage["card"] for stage in data["stages"])]:
+            path = (directory / ref).resolve()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        args = (self.skills / "autonomous-team/scripts/queue.py", queue,
+                "feat/labels", "--checkout", ".")
+        result = json.loads(self.call(*args))
+        self.assertEqual(result["ready"], ["CORE"])
+        self.assertEqual(result["waiting"], ["INTEGRATION"])
+
     def test_installed_guides_and_examples(self):
         import re
         import yaml
